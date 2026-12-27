@@ -1,0 +1,182 @@
+[
+  {
+    "id": "q01", "difficulty": "easy",
+    "gold_sql": "SELECT COUNT(*) FROM customers",
+    "versions": {
+      "formal": "What is the total number of customers?",
+      "casual": "how many customers do we have",
+      "jargon": "What's our total customer base size?"
+    }
+  },
+  {
+    "id": "q02", "difficulty": "easy",
+    "gold_sql": "SELECT COUNT(*) FROM orders WHERE status = 'cancelled'",
+    "versions": {
+      "formal": "How many orders have the status cancelled?",
+      "casual": "how many orders got cancelled",
+      "jargon": "What's the cancellation count across all orders?"
+    }
+  },
+  {
+    "id": "q03", "difficulty": "medium",
+    "gold_sql": "SELECT ROUND(SUM(oi.quantity * oi.unit_price), 2) FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.status = 'completed'",
+    "versions": {
+      "formal": "What is the total revenue across all time?",
+      "casual": "how much money have we made in total",
+      "jargon": "What's our all-time gross sales number?"
+    }
+  },
+  {
+    "id": "q04", "difficulty": "medium",
+    "gold_sql": "SELECT ROUND(SUM(oi.quantity * oi.unit_price), 2) FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.status = 'completed' AND o.order_date LIKE '2025%'",
+    "versions": {
+      "formal": "What was the total revenue in the year 2025?",
+      "casual": "how much did we make in 2025",
+      "jargon": "What were FY2025 sales, assuming the fiscal year is the calendar year?"
+    }
+  },
+  {
+    "id": "q05", "difficulty": "easy",
+    "gold_sql": "SELECT region, COUNT(*) FROM customers GROUP BY region",
+    "versions": {
+      "formal": "How many customers are there in each region?",
+      "casual": "customer count by region?",
+      "jargon": "Break down the customer base by region."
+    }
+  },
+  {
+    "id": "q06", "difficulty": "easy",
+    "gold_sql": "SELECT category, COUNT(*) FROM products GROUP BY category",
+    "versions": {
+      "formal": "How many products are in each category?",
+      "casual": "how many products per category",
+      "jargon": "What's the SKU count by category?"
+    }
+  },
+  {
+    "id": "q07", "difficulty": "easy",
+    "gold_sql": "SELECT product_name FROM products ORDER BY price DESC LIMIT 1",
+    "versions": {
+      "formal": "What is the name of the most expensive product?",
+      "casual": "which product costs the most",
+      "jargon": "Which SKU has the highest list price?"
+    }
+  },
+  {
+    "id": "q08", "difficulty": "easy",
+    "gold_sql": "SELECT ROUND(AVG(price), 2) FROM products WHERE category = 'Electronics'",
+    "versions": {
+      "formal": "What is the average price of products in the Electronics category?",
+      "casual": "whats the avg price of electronics stuff",
+      "jargon": "What's the mean list price for the Electronics category?"
+    }
+  },
+  {
+    "id": "q09", "difficulty": "easy",
+    "gold_sql": "SELECT city FROM customers GROUP BY city ORDER BY COUNT(*) DESC LIMIT 1",
+    "versions": {
+      "formal": "Which city has the largest number of customers?",
+      "casual": "what city do most of our customers live in",
+      "jargon": "Which city is our biggest customer market by headcount?"
+    }
+  },
+  {
+    "id": "q10", "difficulty": "medium",
+    "gold_sql": "SELECT p.category, ROUND(SUM(oi.quantity * oi.unit_price), 2) FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status = 'completed' GROUP BY p.category",
+    "versions": {
+      "formal": "What is the total revenue for each product category?",
+      "casual": "how much money did each category bring in",
+      "jargon": "Give me the sales breakdown by category."
+    }
+  },
+  {
+    "id": "q11", "difficulty": "medium",
+    "gold_sql": "SELECT o.customer_id FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.status = 'completed' GROUP BY o.customer_id ORDER BY SUM(oi.quantity * oi.unit_price) DESC LIMIT 1",
+    "versions": {
+      "formal": "What is the customer ID of the customer who has spent the most money?",
+      "casual": "which customer spent the most? just give the id",
+      "jargon": "What's the customer ID of our top customer by lifetime value?"
+    }
+  },
+  {
+    "id": "q12", "difficulty": "medium",
+    "gold_sql": "SELECT substr(order_date, 1, 7), COUNT(*) FROM orders WHERE order_date LIKE '2026%' GROUP BY substr(order_date, 1, 7)",
+    "versions": {
+      "formal": "How many orders were placed in each month of 2026?",
+      "casual": "number of orders each month in 2026",
+      "jargon": "Show the MoM order volume for 2026."
+    }
+  },
+  {
+    "id": "q13", "difficulty": "easy",
+    "gold_sql": "SELECT COUNT(*) FROM customers WHERE signup_date LIKE '2025%'",
+    "versions": {
+      "formal": "How many customers signed up during 2025?",
+      "casual": "how many people joined in 2025",
+      "jargon": "How many new customer acquisitions did we have in 2025?"
+    }
+  },
+  {
+    "id": "q14", "difficulty": "hard",
+    "gold_sql": "SELECT ROUND(SUM(oi.quantity * oi.unit_price) / COUNT(DISTINCT o.order_id), 2) FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.status = 'completed'",
+    "versions": {
+      "formal": "What is the average revenue per completed order?",
+      "casual": "on average how much is a completed order worth",
+      "jargon": "What's our AOV across completed orders?"
+    }
+  },
+  {
+    "id": "q15", "difficulty": "medium",
+    "gold_sql": "SELECT c.region, COUNT(*) FROM orders o JOIN customers c ON c.customer_id = o.customer_id WHERE o.status = 'refunded' GROUP BY c.region",
+    "versions": {
+      "formal": "How many refunded orders are there in each customer region?",
+      "casual": "refunded orders by region?",
+      "jargon": "Break down refund volume by region."
+    }
+  },
+  {
+    "id": "q16", "difficulty": "hard",
+    "gold_sql": "SELECT p.product_name FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status = 'completed' GROUP BY p.product_id ORDER BY SUM(oi.quantity) DESC LIMIT 3",
+    "versions": {
+      "formal": "What are the names of the three products with the most units sold?",
+      "casual": "top 3 best selling products by how many units sold",
+      "jargon": "List the top 3 SKUs by unit volume."
+    }
+  },
+  {
+    "id": "q17", "difficulty": "hard",
+    "gold_sql": "SELECT ROUND(100.0 * SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) / COUNT(*), 1) FROM orders",
+    "versions": {
+      "formal": "What percentage of all orders were cancelled?",
+      "casual": "what % of orders get cancelled",
+      "jargon": "What's our order cancellation rate, as a percentage?"
+    }
+  },
+  {
+    "id": "q18", "difficulty": "hard",
+    "gold_sql": "SELECT COUNT(*) FROM (SELECT customer_id FROM orders GROUP BY customer_id HAVING COUNT(*) > 10)",
+    "versions": {
+      "formal": "How many customers have placed more than 10 orders?",
+      "casual": "how many customers ordered more than 10 times",
+      "jargon": "How many customers have an order frequency above 10?"
+    }
+  },
+  {
+    "id": "q19", "difficulty": "hard",
+    "gold_sql": "SELECT c.region FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN customers c ON c.customer_id = o.customer_id WHERE o.status = 'completed' AND o.order_date LIKE '2026%' GROUP BY c.region ORDER BY SUM(oi.quantity * oi.unit_price) DESC LIMIT 1",
+    "versions": {
+      "formal": "Which region generated the highest revenue in 2026?",
+      "casual": "which region made us the most money in 2026",
+      "jargon": "What was our top-performing region by sales in 2026?"
+    }
+  },
+  {
+    "id": "q20", "difficulty": "hard",
+    "gold_sql": "SELECT substr(o.order_date, 1, 7) FROM orders o JOIN order_items oi ON o.order_id = oi.order_id WHERE o.status = 'completed' AND o.order_date LIKE '2025%' GROUP BY substr(o.order_date, 1, 7) ORDER BY SUM(oi.quantity * oi.unit_price) DESC LIMIT 1",
+    "versions": {
+      "formal": "Which month of 2025 had the highest revenue? Answer in YYYY-MM format.",
+      "casual": "what was our best month for sales in 2025? (YYYY-MM)",
+      "jargon": "What was the peak revenue month in 2025, in YYYY-MM?"
+    }
+  }
+]

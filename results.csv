@@ -1,0 +1,513 @@
+provider,model,qid,difficulty,style,question,sql,status,error,seconds
+ollama,qwen2.5-coder:7b,q01,easy,formal,What is the total number of customers?,SELECT COUNT(customer_id) FROM customers,correct,,22.1
+ollama,qwen2.5-coder:7b,q01,easy,casual,how many customers do we have,SELECT COUNT(customer_id) FROM customers,correct,,2.7
+ollama,qwen2.5-coder:7b,q01,easy,jargon,What's our total customer base size?,SELECT COUNT(customer_id) FROM customers,correct,,2.7
+ollama,qwen2.5-coder:7b,q02,easy,formal,How many orders have the status cancelled?,SELECT COUNT(order_id) FROM orders WHERE status = 'cancelled',correct,,3.8
+ollama,qwen2.5-coder:7b,q02,easy,casual,how many orders got cancelled,SELECT COUNT(order_id) FROM orders WHERE status = 'cancelled',correct,,3.8
+ollama,qwen2.5-coder:7b,q02,easy,jargon,What's the cancellation count across all orders?,SELECT COUNT(order_id) FROM orders WHERE status = 'cancelled',correct,,3.6
+ollama,qwen2.5-coder:7b,q03,medium,formal,What is the total revenue across all time?,SELECT SUM(quantity * unit_price) AS total_revenue FROM order_items WHERE order_id IN (SELECT order_id FROM orders WHERE status = 'completed'),correct,,6.9
+ollama,qwen2.5-coder:7b,q03,medium,casual,how much money have we made in total,SELECT SUM(quantity * unit_price) AS total_revenue FROM order_items WHERE order_id IN (SELECT order_id FROM orders WHERE status = 'completed'),correct,,8.4
+ollama,qwen2.5-coder:7b,q03,medium,jargon,What's our all-time gross sales number?,SELECT SUM(quantity * unit_price) AS all_time_gross_sales FROM order_items WHERE order_id IN (SELECT order_id FROM orders WHERE status = 'completed'),correct,,8.2
+ollama,qwen2.5-coder:7b,q04,medium,formal,What was the total revenue in the year 2025?,SELECT SUM(order_items.quantity * order_items.unit_price) AS total_revenue FROM order_items JOIN orders ON order_items.order_id = orders.order_id WHERE orders.status = 'completed' AND orders.order_date LIKE '2025%',correct,,12.6
+ollama,qwen2.5-coder:7b,q04,medium,casual,how much did we make in 2025,SELECT SUM(T2.quantity * T2.unit_price) AS revenue FROM orders AS T1 JOIN order_items AS T2 ON T1.order_id = T2.order_id WHERE T1.status = 'completed' AND T1.order_date LIKE '2025%',correct,,13.0
+ollama,qwen2.5-coder:7b,q04,medium,jargon,"What were FY2025 sales, assuming the fiscal year is the calendar year?",SELECT SUM(order_items.quantity * order_items.unit_price) AS sales FROM order_items JOIN orders ON order_items.order_id = orders.order_id WHERE orders.status = 'completed' AND orders.order_date BETWEEN '2024-01-01' AND '2024-12-31',wrong,,14.7
+ollama,qwen2.5-coder:7b,q05,easy,formal,How many customers are there in each region?,"SELECT region, COUNT(customer_id) FROM customers GROUP BY region",correct,,3.3
+ollama,qwen2.5-coder:7b,q05,easy,casual,customer count by region?,"SELECT region, COUNT(customer_id) AS customer_count FROM customers GROUP BY region",correct,,4.1
+ollama,qwen2.5-coder:7b,q05,easy,jargon,Break down the customer base by region.,"SELECT region, COUNT(customer_id) AS customer_count FROM customers GROUP BY region",correct,,3.8
+ollama,qwen2.5-coder:7b,q06,easy,formal,How many products are in each category?,"SELECT category, COUNT(*) FROM products GROUP BY category",correct,,2.9
+ollama,qwen2.5-coder:7b,q06,easy,casual,how many products per category,"SELECT category, COUNT(product_id) AS product_count FROM products GROUP BY category",correct,,4.1
+ollama,qwen2.5-coder:7b,q06,easy,jargon,What's the SKU count by category?,"SELECT category, COUNT(product_id) AS sku_count FROM products GROUP BY category",correct,,3.9
+ollama,qwen2.5-coder:7b,q07,easy,formal,What is the name of the most expensive product?,SELECT product_name FROM products ORDER BY price DESC LIMIT 1,correct,,3.4
+ollama,qwen2.5-coder:7b,q07,easy,casual,which product costs the most,"SELECT product_name, MAX(quantity * unit_price) as max_revenue FROM order_items JOIN products ON order_items.product_id = products.product_id",correct,,6.7
+ollama,qwen2.5-coder:7b,q07,easy,jargon,Which SKU has the highest list price?,"SELECT product_id, product_name, price FROM products ORDER BY price DESC LIMIT 1",correct,,4.7
+ollama,qwen2.5-coder:7b,q08,easy,formal,What is the average price of products in the Electronics category?,SELECT AVG(price) AS average_price FROM products WHERE category = 'Electronics',correct,,4.3
+ollama,qwen2.5-coder:7b,q08,easy,casual,whats the avg price of electronics stuff,SELECT AVG(price) AS avg_price FROM products WHERE category = 'electronics',wrong,,3.8
+ollama,qwen2.5-coder:7b,q08,easy,jargon,What's the mean list price for the Electronics category?,SELECT AVG(price) AS mean_list_price FROM products WHERE category = 'Electronics',correct,,4.2
+ollama,qwen2.5-coder:7b,q09,easy,formal,Which city has the largest number of customers?,SELECT city FROM customers GROUP BY city ORDER BY COUNT(customer_id) DESC LIMIT 1,correct,,4.4
+ollama,qwen2.5-coder:7b,q09,easy,casual,what city do most of our customers live in,SELECT city FROM customers GROUP BY city ORDER BY COUNT(*) DESC LIMIT 1,correct,,3.9
+ollama,qwen2.5-coder:7b,q09,easy,jargon,Which city is our biggest customer market by headcount?,SELECT city FROM customers GROUP BY city ORDER BY COUNT(customer_id) DESC LIMIT 1,correct,,4.3
+ollama,qwen2.5-coder:7b,q10,medium,formal,What is the total revenue for each product category?,"SELECT p.category, SUM(oi.quantity * oi.unit_price) AS total_revenue
+FROM products p
+JOIN order_items oi ON p.product_id = oi.product_id
+JOIN orders o ON oi.order_id = o.order_id
+WHERE o.status = 'completed'
+GROUP BY p.category
+ORDER BY total_revenue DESC",correct,,15.0
+ollama,qwen2.5-coder:7b,q10,medium,casual,how much money did each category bring in,"SELECT p.category, SUM(oi.quantity * oi.unit_price) AS revenue
+FROM order_items oi
+JOIN products p ON oi.product_id = p.product_id
+JOIN orders o ON oi.order_id = o.order_id
+WHERE o.status = 'completed'
+GROUP BY p.category
+ORDER BY revenue DESC",correct,,13.6
+ollama,qwen2.5-coder:7b,q10,medium,jargon,Give me the sales breakdown by category.,"SELECT p.category, SUM(oi.quantity * oi.unit_price) AS sales
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN products p ON oi.product_id = p.product_id
+WHERE o.status = 'completed'
+GROUP BY p.category
+ORDER BY sales DESC",correct,,13.2
+ollama,qwen2.5-coder:7b,q11,medium,formal,What is the customer ID of the customer who has spent the most money?,SELECT customer_id FROM orders WHERE status = 'completed' JOIN order_items ON orders.order_id = order_items.order_id GROUP BY customer_id ORDER BY SUM(quantity * unit_price) DESC LIMIT 1,error,"near ""JOIN"": syntax error",9.1
+ollama,qwen2.5-coder:7b,q11,medium,casual,which customer spent the most? just give the id,SELECT customer_id FROM orders WHERE status = 'completed' GROUP BY customer_id ORDER BY SUM(quantity * unit_price) DESC LIMIT 1,error,no such column: quantity,6.5
+ollama,qwen2.5-coder:7b,q11,medium,jargon,What's the customer ID of our top customer by lifetime value?,SELECT customer_id FROM customers WHERE customer_id = (SELECT customer_id FROM orders JOIN order_items ON orders.order_id = order_items.order_id WHERE status = 'completed' GROUP BY customer_id ORDER BY SUM(quantity * unit_price) DESC LIMIT 1),correct,,11.0
+ollama,qwen2.5-coder:7b,q12,medium,formal,How many orders were placed in each month of 2026?,"SELECT strftime('%Y-%m', order_date) AS month, COUNT(order_id) AS order_count FROM orders WHERE order_date LIKE '2026-%' GROUP BY month ORDER BY month",correct,,9.2
+ollama,qwen2.5-coder:7b,q12,medium,casual,number of orders each month in 2026,"SELECT strftime('%Y-%m', order_date) AS month, COUNT(order_id) AS number_of_orders FROM orders WHERE strftime('%Y', order_date) = '2026' GROUP BY month ORDER BY month",correct,,10.1
+ollama,qwen2.5-coder:7b,q12,medium,jargon,Show the MoM order volume for 2026.,"SELECT 
+    strftime('%Y-%m', order_date) AS month,
+    COUNT(order_id) AS order_volume
+FROM 
+    orders
+WHERE 
+    order_date LIKE '2026-%'
+GROUP BY 
+    month
+ORDER BY 
+    month",correct,,11.9
+ollama,qwen2.5-coder:7b,q13,easy,formal,How many customers signed up during 2025?,SELECT COUNT(customer_id) FROM customers WHERE signup_date LIKE '2025%',correct,,4.4
+ollama,qwen2.5-coder:7b,q13,easy,casual,how many people joined in 2025,SELECT COUNT(customer_id) FROM customers WHERE signup_date LIKE '2025%',correct,,5.1
+ollama,qwen2.5-coder:7b,q13,easy,jargon,How many new customer acquisitions did we have in 2025?,SELECT COUNT(customer_id) FROM customers WHERE signup_date LIKE '2025%',correct,,4.7
+ollama,qwen2.5-coder:7b,q14,hard,formal,What is the average revenue per completed order?,SELECT AVG(T2.quantity * T2.unit_price) AS average_revenue FROM orders AS T1 JOIN order_items AS T2 ON T1.order_id = T2.order_id WHERE T1.status = 'completed',wrong,,10.3
+ollama,qwen2.5-coder:7b,q14,hard,casual,on average how much is a completed order worth,SELECT AVG(T2.quantity * T2.unit_price) AS average_order_value FROM orders AS T1 JOIN order_items AS T2 ON T1.order_id = T2.order_id WHERE T1.status = 'completed',wrong,,10.4
+ollama,qwen2.5-coder:7b,q14,hard,jargon,What's our AOV across completed orders?,"SELECT ROUND(SUM(order_items.quantity * order_items.unit_price) / COUNT(DISTINCT orders.order_id), 2) AS AOV FROM orders JOIN order_items ON orders.order_id = order_items.order_id WHERE orders.status = 'completed'",correct,,12.1
+ollama,qwen2.5-coder:7b,q15,medium,formal,How many refunded orders are there in each customer region?,"SELECT region, COUNT(order_id) AS refunded_orders FROM customers JOIN orders ON customers.customer_id = orders.customer_id WHERE status = 'refunded' GROUP BY region",correct,,8.5
+ollama,qwen2.5-coder:7b,q15,medium,casual,refunded orders by region?,"SELECT region, COUNT(order_id) AS refunded_orders FROM customers JOIN orders ON customers.customer_id = orders.customer_id WHERE status = 'refunded' GROUP BY region",correct,,8.6
+ollama,qwen2.5-coder:7b,q15,medium,jargon,Break down refund volume by region.,"SELECT region, SUM(quantity * unit_price) AS refund_volume
+FROM customers
+JOIN orders ON customers.customer_id = orders.customer_id
+JOIN order_items ON orders.order_id = order_items.order_id
+WHERE orders.status = 'refunded'
+GROUP BY region
+ORDER BY refund_volume DESC",wrong,,15.5
+ollama,qwen2.5-coder:7b,q16,hard,formal,What are the names of the three products with the most units sold?,"SELECT p.product_name, SUM(oi.quantity) as total_units_sold
+FROM products p
+JOIN order_items oi ON p.product_id = oi.product_id
+GROUP BY p.product_id
+ORDER BY total_units_sold DESC
+LIMIT 3",wrong,,13.1
+ollama,qwen2.5-coder:7b,q16,hard,casual,top 3 best selling products by how many units sold,"SELECT p.product_name, SUM(oi.quantity) AS total_units_sold
+FROM products p
+JOIN order_items oi ON p.product_id = oi.product_id
+GROUP BY p.product_id
+ORDER BY total_units_sold DESC
+LIMIT 3",wrong,,11.5
+ollama,qwen2.5-coder:7b,q16,hard,jargon,List the top 3 SKUs by unit volume.,"SELECT product_id, SUM(quantity) AS total_quantity FROM order_items GROUP BY product_id ORDER BY total_quantity DESC LIMIT 3",wrong,,6.3
+ollama,qwen2.5-coder:7b,q17,hard,formal,What percentage of all orders were cancelled?,SELECT CAST(SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(order_id) AS cancellation_rate FROM orders,correct,,10.1
+ollama,qwen2.5-coder:7b,q17,hard,casual,what % of orders get cancelled,SELECT CAST(SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(order_id) AS cancellation_rate FROM orders,correct,,10.4
+ollama,qwen2.5-coder:7b,q17,hard,jargon,"What's our order cancellation rate, as a percentage?",SELECT CAST(SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(order_id) AS cancellation_rate FROM orders,correct,,9.3
+ollama,qwen2.5-coder:7b,q18,hard,formal,How many customers have placed more than 10 orders?,SELECT COUNT(customer_id) FROM orders WHERE customer_id IN (SELECT customer_id FROM orders GROUP BY customer_id HAVING COUNT(order_id) > 10),wrong,,8.1
+ollama,qwen2.5-coder:7b,q18,hard,casual,how many customers ordered more than 10 times,SELECT COUNT(customer_id) FROM orders WHERE customer_id IN (SELECT customer_id FROM orders GROUP BY customer_id HAVING COUNT(order_id) > 10),wrong,,7.7
+ollama,qwen2.5-coder:7b,q18,hard,jargon,How many customers have an order frequency above 10?,"SELECT COUNT(customer_id) FROM (SELECT customer_id, COUNT(order_id) AS order_count FROM orders GROUP BY customer_id HAVING order_count > 10)",correct,,8.0
+ollama,qwen2.5-coder:7b,q19,hard,formal,Which region generated the highest revenue in 2026?,"SELECT region, ROUND(SUM(quantity * unit_price), 2) AS revenue
+FROM customers
+JOIN orders ON customers.customer_id = orders.customer_id
+JOIN order_items ON orders.order_id = order_items.order_id
+WHERE strftime('%Y', orders.order_date) = '2026' AND orders.status = 'completed'
+GROUP BY region
+ORDER BY revenue DESC
+LIMIT 1",correct,,17.5
+ollama,qwen2.5-coder:7b,q19,hard,casual,which region made us the most money in 2026,"SELECT region, ROUND(SUM(quantity * unit_price), 2) AS revenue
+FROM customers
+JOIN orders ON customers.customer_id = orders.customer_id
+JOIN order_items ON orders.order_id = order_items.order_id
+WHERE strftime('%Y', orders.order_date) = '2026' AND orders.status = 'completed'
+GROUP BY region
+ORDER BY revenue DESC
+LIMIT 1",correct,,17.2
+ollama,qwen2.5-coder:7b,q19,hard,jargon,What was our top-performing region by sales in 2026?,"SELECT region, ROUND(SUM(quantity * unit_price), 2) AS total_sales
+FROM customers
+JOIN orders ON customers.customer_id = orders.customer_id
+JOIN order_items ON orders.order_id = order_items.order_id
+WHERE orders.status = 'completed' AND strftime('%Y', orders.order_date) = '2026'
+GROUP BY region
+ORDER BY total_sales DESC
+LIMIT 1",correct,,18.2
+ollama,qwen2.5-coder:7b,q20,hard,formal,Which month of 2025 had the highest revenue? Answer in YYYY-MM format.,"SELECT strftime('%Y-%m', order_date) AS month, SUM(quantity * unit_price) AS revenue
+FROM orders
+JOIN order_items ON orders.order_id = order_items.order_id
+WHERE strftime('%Y', order_date) = '2025' AND orders.status = 'completed'
+GROUP BY month
+ORDER BY revenue DESC
+LIMIT 1",correct,,16.5
+ollama,qwen2.5-coder:7b,q20,hard,casual,what was our best month for sales in 2025? (YYYY-MM),"SELECT strftime('%Y-%m', order_date) AS month, SUM(quantity * unit_price) AS revenue
+FROM orders
+JOIN order_items ON orders.order_id = order_items.order_id
+WHERE strftime('%Y', order_date) = '2025' AND orders.status = 'completed'
+GROUP BY month
+ORDER BY revenue DESC
+LIMIT 1",correct,,15.9
+ollama,qwen2.5-coder:7b,q20,hard,jargon,"What was the peak revenue month in 2025, in YYYY-MM?","SELECT strftime('%Y-%m', order_date) AS month, SUM(quantity * unit_price) AS revenue
+FROM orders
+JOIN order_items ON orders.order_id = order_items.order_id
+WHERE strftime('%Y', order_date) = '2025' AND orders.status = 'completed'
+GROUP BY month
+ORDER BY revenue DESC
+LIMIT 1",correct,,15.3
+ollama,llama3.2:3b,q01,easy,formal,What is the total number of customers?,SELECT COUNT(customer_id) FROM customers,correct,,9.2
+ollama,llama3.2:3b,q01,easy,casual,how many customers do we have,SELECT COUNT(customer_id) FROM customers,correct,,1.5
+ollama,llama3.2:3b,q01,easy,jargon,What's our total customer base size?,SELECT COUNT(customer_id) FROM customers,correct,,1.6
+ollama,llama3.2:3b,q02,easy,formal,How many orders have the status cancelled?,"SELECT COUNT(order_id) 
+FROM orders 
+WHERE status = 'cancelled'",correct,,2.3
+ollama,llama3.2:3b,q02,easy,casual,how many orders got cancelled,"SELECT COUNT(order_id) 
+FROM orders 
+WHERE status = 'cancelled'",correct,,2.2
+ollama,llama3.2:3b,q02,easy,jargon,What's the cancellation count across all orders?,"SELECT COUNT(order_id) AS cancellation_count
+FROM orders
+WHERE status = 'cancelled'",correct,,2.5
+ollama,llama3.2:3b,q03,medium,formal,What is the total revenue across all time?,"SELECT ROUND(SUM(quantity * unit_price), 2) AS total_revenue
+FROM order_items
+WHERE order_id IN (
+  SELECT order_id
+  FROM orders
+  WHERE status = 'completed'
+)",correct,,5.1
+ollama,llama3.2:3b,q03,medium,casual,how much money have we made in total,"SELECT ROUND(SUM(quantity * unit_price), 2) AS total_revenue
+FROM order_items
+WHERE order_id IN (
+  SELECT order_id
+  FROM orders
+  WHERE status = 'completed'
+)",correct,,5.7
+ollama,llama3.2:3b,q03,medium,jargon,What's our all-time gross sales number?,"SELECT ROUND(SUM(oi.quantity * oi.unit_price), 2) AS total_sales
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+WHERE o.status = 'completed'",correct,,5.3
+ollama,llama3.2:3b,q04,medium,formal,What was the total revenue in the year 2025?,"SELECT ROUND(SUM(IIF(T1.status = 'completed', quantity * unit_price, 0)), 2) FROM order_items AS T1 INNER JOIN orders AS T2 ON T1.order_id = T2.order_id INNER JOIN products AS T3 ON T1.product_id = T3.product_id WHERE STRFTIME('%Y', T2.order_date) = '2025'",error,no such column: T1.status,9.8
+ollama,llama3.2:3b,q04,medium,casual,how much did we make in 2025,"SELECT ROUND(SUM(oi.quantity * oi.unit_price), 2) AS revenue
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+WHERE o.order_date LIKE '2025-%' AND o.status = 'completed'",correct,,7.0
+ollama,llama3.2:3b,q04,medium,jargon,"What were FY2025 sales, assuming the fiscal year is the calendar year?","SELECT ROUND(SUM(oi.quantity * oi.unit_price), 2) AS sales
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+WHERE o.status = 'completed' AND STRFTIME('%Y', o.order_date) = '2025'",correct,,7.7
+ollama,llama3.2:3b,q05,easy,formal,How many customers are there in each region?,"SELECT region, COUNT(*) AS customer_count
+FROM customers
+GROUP BY region",correct,,2.5
+ollama,llama3.2:3b,q05,easy,casual,customer count by region?,"SELECT ROUND(SUM(CASE WHEN region = 'North' THEN 1 ELSE 0 END) * 100 / (SELECT COUNT(*) FROM customers), 2) AS north,
+       ROUND(SUM(CASE WHEN region = 'South' THEN 1 ELSE 0 END) * 100 / (SELECT COUNT(*) FROM customers), 2) AS south,
+       ROUND(SUM(CASE WHEN region = 'East' THEN 1 ELSE 0 END) * 100 / (SELECT COUNT(*) FROM customers), 2) AS east,
+       ROUND(SUM(CASE WHEN region = 'West' THEN 1 ELSE 0 END) * 100 / (SELECT COUNT(*) FROM customers), 2) AS west
+FROM customers
+GROUP BY region",wrong,,17.0
+ollama,llama3.2:3b,q05,easy,jargon,Break down the customer base by region.,"SELECT 
+    region, 
+    COUNT(*) AS customer_count, 
+    ROUND(SUM(CASE WHEN status = 'completed' THEN quantity * unit_price ELSE 0 END) / COUNT(*), 2) AS revenue
+FROM 
+    customers
+GROUP BY 
+    region",error,no such column: status,6.7
+ollama,llama3.2:3b,q06,easy,formal,How many products are in each category?,"SELECT category, COUNT(product_id) AS product_count
+FROM products
+GROUP BY category",correct,,2.7
+ollama,llama3.2:3b,q06,easy,casual,how many products per category,"SELECT category, COUNT(product_id) AS num_products
+FROM products
+GROUP BY category",correct,,3.1
+ollama,llama3.2:3b,q06,easy,jargon,What's the SKU count by category?,"SELECT 
+    p.category, 
+    COUNT(DISTINCT oi.product_id) AS sku_count
+FROM 
+    products p
+JOIN 
+    order_items oi ON p.product_id = oi.product_id
+GROUP BY 
+    p.category
+ORDER BY 
+    sku_count DESC",correct,,8.3
+ollama,llama3.2:3b,q07,easy,formal,What is the name of the most expensive product?,SELECT product_name FROM products ORDER BY SUM(quantity * unit_price) FROM order_items WHERE order_id IN (SELECT order_id FROM orders WHERE status = 'completed') GROUP BY product_id ORDER BY SUM(quantity * unit_price) DESC LIMIT 1,error,"near ""FROM"": syntax error",6.3
+ollama,llama3.2:3b,q07,easy,casual,which product costs the most,"SELECT product_name, ROUND(price, 2) AS price
+FROM products
+ORDER BY price DESC
+LIMIT 1",correct,,3.6
+ollama,llama3.2:3b,q07,easy,jargon,Which SKU has the highest list price?,"SELECT product_name, ROUND(price, 2) AS price
+FROM products
+ORDER BY price DESC
+LIMIT 1",correct,,3.6
+ollama,llama3.2:3b,q08,easy,formal,What is the average price of products in the Electronics category?,"SELECT ROUND(AVG(p.price), 2) AS average_price
+FROM products p
+JOIN order_items oi ON p.product_id = oi.product_id
+JOIN orders o ON oi.order_id = o.order_id
+WHERE o.status = 'completed' AND p.category = 'Electronics'",wrong,,7.8
+ollama,llama3.2:3b,q08,easy,casual,whats the avg price of electronics stuff,"SELECT ROUND(AVG(DISTINCT T2.unit_price), 2) AS avg_price
+FROM products AS T1
+JOIN order_items AS T2 ON T1.product_id = T2.product_id
+JOIN orders AS T3 ON T2.order_id = T3.order_id
+WHERE T1.category = 'electronics' AND T3.status = 'completed'",wrong,,9.9
+ollama,llama3.2:3b,q08,easy,jargon,What's the mean list price for the Electronics category?,"SELECT ROUND(AVG(price), 2) 
+FROM products 
+WHERE category = 'Electronics'",correct,,3.3
+ollama,llama3.2:3b,q09,easy,formal,Which city has the largest number of customers?,"SELECT city, COUNT(customer_id) AS num_customers
+FROM customers
+GROUP BY city
+ORDER BY num_customers DESC
+LIMIT 1",correct,,4.0
+ollama,llama3.2:3b,q09,easy,casual,what city do most of our customers live in,"SELECT city, COUNT(*) as customer_count
+FROM customers
+GROUP BY city
+ORDER BY customer_count DESC
+LIMIT 1",correct,,3.5
+ollama,llama3.2:3b,q09,easy,jargon,Which city is our biggest customer market by headcount?,"SELECT city, COUNT(*) AS customer_count
+FROM customers
+GROUP BY city
+ORDER BY customer_count DESC
+LIMIT 1",correct,,3.7
+ollama,llama3.2:3b,q10,medium,formal,What is the total revenue for each product category?,"SELECT 
+    p.category,
+    ROUND(SUM(oi.quantity * oi.unit_price), 2) AS total_revenue
+FROM 
+    order_items oi
+JOIN 
+    products p ON oi.product_id = p.product_id
+GROUP BY 
+    p.category",wrong,,7.3
+ollama,llama3.2:3b,q10,medium,casual,how much money did each category bring in,"SELECT 
+    p.category, 
+    ROUND(SUM(oi.quantity * oi.unit_price), 2) AS revenue
+FROM 
+    products p
+JOIN 
+    order_items oi ON p.product_id = oi.product_id
+GROUP BY 
+    p.category
+ORDER BY 
+    revenue DESC",wrong,,9.0
+ollama,llama3.2:3b,q10,medium,jargon,Give me the sales breakdown by category.,"SELECT 
+    p.category, 
+    SUM(oi.quantity * oi.unit_price) AS revenue
+FROM 
+    order_items oi
+JOIN 
+    products p ON oi.product_id = p.product_id
+GROUP BY 
+    p.category
+ORDER BY 
+    revenue DESC",wrong,,6.8
+ollama,llama3.2:3b,q11,medium,formal,What is the customer ID of the customer who has spent the most money?,"SELECT customers.customer_id
+FROM customers
+JOIN (
+  SELECT customer_id, SUM(quantity * unit_price) AS revenue
+  FROM order_items
+  JOIN orders ON order_items.order_id = orders.order_id
+  WHERE orders.status = 'completed'
+  GROUP BY customer_id
+) AS revenue ON customers.customer_id = revenue.customer_id
+ORDER BY revenue.revenue DESC
+LIMIT 1",correct,,9.4
+ollama,llama3.2:3b,q11,medium,casual,which customer spent the most? just give the id,"SELECT customer_id
+FROM (
+  SELECT customer_id, SUM(quantity * unit_price) AS revenue
+  FROM order_items
+  JOIN orders ON order_items.order_id = orders.order_id
+  WHERE orders.status = 'completed'
+  GROUP BY customer_id
+) AS subquery
+ORDER BY revenue DESC
+LIMIT 1",correct,,7.8
+ollama,llama3.2:3b,q11,medium,jargon,What's the customer ID of our top customer by lifetime value?,"SELECT customer_id, ROUND(SUM(oi.quantity * oi.unit_price) / 100, 2) AS lifetime_value
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN customers c ON o.customer_id = c.customer_id
+GROUP BY customer_id
+ORDER BY lifetime_value DESC
+LIMIT 1",error,ambiguous column name: customer_id,8.2
+ollama,llama3.2:3b,q12,medium,formal,How many orders were placed in each month of 2026?,"SELECT 
+    EXTRACT(MONTH FROM order_date) AS month,
+    EXTRACT(YEAR FROM order_date) AS year,
+    COUNT(order_id) AS num_orders
+FROM 
+    orders
+WHERE 
+    EXTRACT(YEAR FROM order_date) = 2026
+GROUP BY 
+    EXTRACT(MONTH FROM order_date),
+    EXTRACT(YEAR FROM order_date)
+ORDER BY 
+    month, year",error,"near ""FROM"": syntax error",9.9
+ollama,llama3.2:3b,q12,medium,casual,number of orders each month in 2026,"SELECT 
+    EXTRACT(MONTH FROM order_date) AS month,
+    EXTRACT(YEAR FROM order_date) AS year,
+    COUNT(order_id) AS num_orders
+FROM 
+    orders
+WHERE 
+    EXTRACT(YEAR FROM order_date) = 2026
+GROUP BY 
+    EXTRACT(MONTH FROM order_date), EXTRACT(YEAR FROM order_date)
+ORDER BY 
+    year, month",error,"near ""FROM"": syntax error",10.1
+ollama,llama3.2:3b,q12,medium,jargon,Show the MoM order volume for 2026.,"SELECT ROUND(
+  SUM(
+    COALESCE(
+      (SELECT SUM(oi.quantity * oi.unit_price) FROM order_items oi
+       JOIN orders o ON oi.order_id = o.order_id
+       WHERE o.order_date LIKE '2026-%' AND o.status = 'completed'
+    ),
+    0
+  ) / 
+  (SELECT SUM(oi.quantity * oi.unit_price) FROM order_items oi
+   JOIN orders o ON oi.order_id = o.order_id
+   WHERE o.order_date LIKE '2025-%' AND o.status = 'completed'),
+  2
+) AS MoM_order_volume
+FROM orders
+WHERE order_date LIKE '2026-%'",error,"near ""AS"": syntax error",17.5
+ollama,llama3.2:3b,q13,easy,formal,How many customers signed up during 2025?,"SELECT COUNT(customer_id) 
+FROM customers 
+WHERE signup_date LIKE '2025-%'",correct,,3.4
+ollama,llama3.2:3b,q13,easy,casual,how many people joined in 2025,"SELECT COUNT(customer_id) 
+FROM customers 
+WHERE signup_date LIKE '2025-%'",correct,,3.2
+ollama,llama3.2:3b,q13,easy,jargon,How many new customer acquisitions did we have in 2025?,SELECT COUNT(customer_id) FROM customers WHERE signup_date LIKE '2025-%',correct,,2.7
+ollama,llama3.2:3b,q14,hard,formal,What is the average revenue per completed order?,"SELECT ROUND(AVG(revenue), 2) AS average_revenue
+FROM (
+  SELECT SUM(oi.quantity * oi.unit_price) AS revenue
+  FROM order_items oi
+  JOIN orders o ON oi.order_id = o.order_id
+  WHERE o.status = 'completed'
+) AS completed_orders",wrong,,8.8
+ollama,llama3.2:3b,q14,hard,casual,on average how much is a completed order worth,"SELECT ROUND(AVG(quantity * unit_price), 2) AS average_order_value
+FROM order_items
+WHERE order_id IN (
+  SELECT order_id
+  FROM orders
+  WHERE status = 'completed'
+)",wrong,,6.6
+ollama,llama3.2:3b,q14,hard,jargon,What's our AOV across completed orders?,"SELECT ROUND(SUM(oi.quantity * oi.unit_price) / COUNT(DISTINCT o.order_id), 2) AS AOV
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+WHERE o.status = 'completed'",correct,,8.3
+ollama,llama3.2:3b,q15,medium,formal,How many refunded orders are there in each customer region?,"SELECT region, COUNT(*) AS refunded_orders
+FROM orders
+WHERE status = 'refunded'
+GROUP BY region",error,no such column: region,4.0
+ollama,llama3.2:3b,q15,medium,casual,refunded orders by region?,"SELECT ROUND(SUM(CASE WHEN status = 'refunded' THEN quantity * unit_price ELSE 0 END), 2) AS revenue,
+       ROUND(SUM(CASE WHEN status = 'refunded' THEN 1 ELSE 0 END) / (SELECT COUNT(*) FROM customers), 2) AS refund_rate,
+       region
+FROM order_items
+JOIN orders ON order_items.order_id = orders.order_id
+WHERE orders.status = 'refunded'
+GROUP BY region",error,no such column: region,12.1
+ollama,llama3.2:3b,q15,medium,jargon,Break down refund volume by region.,"SELECT 
+    r.region, 
+    SUM(oi.quantity * oi.unit_price) / 100 AS refund_volume
+FROM 
+    order_items oi
+JOIN 
+    orders o ON oi.order_id = o.order_id
+JOIN 
+    customers c ON o.customer_id = c.customer_id
+JOIN 
+    regions r ON c.region = r.region
+WHERE 
+    o.status = 'refunded'
+GROUP BY 
+    r.region
+ORDER BY 
+    refund_volume DESC",error,no such table: regions,11.4
+ollama,llama3.2:3b,q16,hard,formal,What are the names of the three products with the most units sold?,"SELECT product_name
+FROM (
+  SELECT product_name, SUM(quantity) as total_quantity
+  FROM order_items
+  JOIN orders ON order_items.order_id = orders.order_id
+  WHERE orders.status = 'completed'
+  GROUP BY product_name
+) AS subquery
+ORDER BY total_quantity DESC
+LIMIT 3",error,no such column: product_name,8.4
+ollama,llama3.2:3b,q16,hard,casual,top 3 best selling products by how many units sold,"SELECT 
+    p.product_name, 
+    SUM(oi.quantity) AS total_units_sold
+FROM 
+    order_items oi
+JOIN 
+    products p ON oi.product_id = p.product_id
+GROUP BY 
+    p.product_name
+ORDER BY 
+    total_units_sold DESC
+LIMIT 3",wrong,,7.1
+ollama,llama3.2:3b,q16,hard,jargon,List the top 3 SKUs by unit volume.,"SELECT 
+    ROUND(SUM(oi.quantity) * oi.unit_price, 2) AS total_volume,
+    p.product_name
+FROM 
+    order_items oi
+JOIN 
+    products p ON oi.product_id = p.product_id
+GROUP BY 
+    p.product_name
+ORDER BY 
+    total_volume DESC
+LIMIT 3",wrong,,8.5
+ollama,llama3.2:3b,q17,hard,formal,What percentage of all orders were cancelled?,"SELECT ROUND((SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) / (SELECT COUNT(*) FROM orders)) * 100, 2) AS cancelled_percentage",error,no such column: status,4.9
+ollama,llama3.2:3b,q17,hard,casual,what % of orders get cancelled,"SELECT ROUND((SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) / (SELECT COUNT(*) FROM orders)) * 100, 2) AS cancelled_orders_percentage",error,no such column: status,5.0
+ollama,llama3.2:3b,q17,hard,jargon,"What's our order cancellation rate, as a percentage?","SELECT ROUND(
+  (SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) * 100.00) / 
+  (SELECT COUNT(*) FROM orders WHERE status IN ('cancelled', 'refunded'))
+, 2
+) AS ""Order Cancellation Rate (%)""
+FROM orders",wrong,,8.1
+ollama,llama3.2:3b,q18,hard,formal,How many customers have placed more than 10 orders?,"SELECT COUNT(DISTINCT customer_id) 
+FROM orders 
+WHERE status = 'completed' 
+GROUP BY customer_id 
+HAVING COUNT(DISTINCT order_id) > 10",wrong,,5.1
+ollama,llama3.2:3b,q18,hard,casual,how many customers ordered more than 10 times,"SELECT COUNT(DISTINCT customer_id) 
+FROM (
+  SELECT customer_id, 
+         COUNT(DISTINCT order_id) AS num_orders
+  FROM order_items
+  GROUP BY customer_id
+  HAVING COUNT(DISTINCT order_id) > 10
+) AS subquery",error,no such column: customer_id,7.7
+ollama,llama3.2:3b,q18,hard,jargon,How many customers have an order frequency above 10?,"SELECT COUNT(DISTINCT customer_id) 
+FROM (
+  SELECT customer_id, 
+         COUNT(DISTINCT order_id) AS order_frequency
+  FROM orders
+  GROUP BY customer_id
+  HAVING COUNT(DISTINCT order_id) > 10
+) AS subquery",correct,,7.2
+ollama,llama3.2:3b,q19,hard,formal,Which region generated the highest revenue in 2026?,"SELECT ROUND(SUM(IIF(T1.status = 'completed', T1.quantity * T1.unit_price, 0)), 2) AS revenue, T2.region 
+FROM order_items AS T1 
+JOIN orders AS T2 ON T1.order_id = T2.order_id 
+JOIN customers AS T3 ON T2.customer_id = T3.customer_id 
+WHERE T2.order_date LIKE '2026-%' 
+GROUP BY T2.region 
+ORDER BY revenue DESC LIMIT 1",error,no such column: T1.status,11.5
+ollama,llama3.2:3b,q19,hard,casual,which region made us the most money in 2026,"SELECT ROUND(SUM(oi.quantity * oi.unit_price), 2) AS revenue, r.region
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+JOIN customers c ON o.customer_id = c.customer_id
+JOIN regions r ON c.region = r.region
+WHERE o.order_date LIKE '2026-%'
+GROUP BY r.region
+ORDER BY revenue DESC
+LIMIT 1",error,no such table: regions,9.8
+ollama,llama3.2:3b,q19,hard,jargon,What was our top-performing region by sales in 2026?,"SELECT ROUND(SUM(IIF(T2.status = 'completed', T1.quantity * T2.unit_price, 0)), 2) AS total_sales 
+FROM order_items AS T1 
+JOIN orders AS T2 ON T1.order_id = T2.order_id 
+JOIN customers AS T3 ON T2.customer_id = T3.customer_id 
+WHERE T3.region = ( SELECT region FROM customers GROUP BY region ORDER BY SUM(IIF(T2.status = 'completed', T1.quantity * T2.unit_price, 0)) DESC LIMIT 1 ) AND T2.order_date LIKE '2026-%'",error,no such column: T2.unit_price,15.8
+ollama,llama3.2:3b,q20,hard,formal,Which month of 2025 had the highest revenue? Answer in YYYY-MM format.,"SELECT ROUND(MAX(SUBSTR(revenue, 1, 7)), 2) AS month FROM (
+  SELECT ROUND(SUM(quantity * unit_price), 2) AS revenue
+  FROM order_items
+  JOIN orders ON order_items.order_id = orders.order_id
+  WHERE orders.order_date LIKE '2025-%'
+  GROUP BY SUBSTR(orders.order_date, 1, 7)
+)",wrong,,10.9
+ollama,llama3.2:3b,q20,hard,casual,what was our best month for sales in 2025? (YYYY-MM),"SELECT ROUND(SUM(oi.quantity * oi.unit_price) / 100, 2) AS total_sales
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.order_id
+WHERE o.order_date LIKE '2025-%'
+GROUP BY MONTH(o.order_date)
+ORDER BY total_sales DESC
+LIMIT 1",error,no such function: MONTH,9.1
+ollama,llama3.2:3b,q20,hard,jargon,"What was the peak revenue month in 2025, in YYYY-MM?","SELECT ROUND(MAX(CAST(SUBSTR(revenue, 1, 7) AS INT)), 2) AS peak_revenue_month
+FROM (
+  SELECT ROUND(SUM(quantity * unit_price), 2) AS revenue
+  FROM order_items
+  JOIN orders ON order_items.order_id = orders.order_id
+  WHERE orders.order_date LIKE '2025-%'
+  GROUP BY SUBSTR(orders.order_date, 1, 7)
+) AS subquery",wrong,,13.0
