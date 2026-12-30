@@ -6,6 +6,12 @@ A small, reproducible text-to-SQL benchmark built at Sundai Club (Dec 2026). Eac
 
 **Live demo:** [https://sql-reword-bench.streamlit.app/]
 
+## Story and Architecture
+
+<img width="1200" height="675" alt="sql_reword_bench_story1" src="https://github.com/user-attachments/assets/6022e2f7-a58b-46c0-b2f8-c23fe38ee8b5" />
+
+<img width="1000" height="600" alt="sql_reword_bench_terminal" src="https://github.com/user-attachments/assets/620fbbcd-51dc-48a4-bc0a-9b8fdf9b8abd" />
+
 ## Key findings
 
 | Model | Accuracy | 95% range | Same grade across all 3 wordings | Silent wrong answers | Broken SQL |
